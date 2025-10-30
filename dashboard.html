@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshHarvest - Farmer Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        .sidebar-item {
+            transition: all 0.2s ease;
+        }
+        .sidebar-item:hover {
+            background-color: #f0fdf4;
+            border-left: 4px solid #10b981;
+        }
+        .sidebar-item.active {
+            background-color: #dcfce7;
+            border-left: 4px solid #10b981;
+            color: #059669;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Sidebar -->
+    <div class="fixed left-0 top-0 h-full w-64 bg-white shadow-lg z-40">
+        <div class="p-6 border-b">
+            <div class="flex items-center space-x-3">
+                <div class="text-3xl">🌾</div>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-800">Agro Connect</h1>
+                    <p class="text-sm text-green-600">Farmer Dashboard</p>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="mt-6">
+            <div class="px-4 mb-4">
+                <div class="flex items-center space-x-3 p-3 bg-green-50 rounded-lg">
+                    <div class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center text-white font-semibold">RK</div>
+                    <div>
+                        <p class="font-semibold text-gray-800">Rajesh Kumar</p>
+                        <p class="text-sm text-gray-600">Punjab, India</p>
+                    </div>
+                </div>
+            </div>
+            
+            <ul class="space-y-1 px-4">
+                <li><a href="#" class="sidebar-item active flex items-center space-x-3 p-3 rounded-lg" onclick="showSection('overview')">
+                    <span class="text-xl">📊</span><span>Overview</span>
+                </a></li>
+                <li><a href="#" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg" onclick="showSection('inventory')">
+                    <span class="text-xl">📦</span><span>Inventory</span>
+                </a></li>
+                <li><a href="#" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg" onclick="showSection('orders')">
+                    <span class="text-xl">🛒</span><span>Orders</span>
+                </a></li>
+                <li><a href="#" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg" onclick="showSection('analytics')">
+                    <span class="text-xl">📈</span><span>Analytics</span>
+                </a></li>
+                <li><a href="#" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg" onclick="showSection('profile')">
+                    <span class="text-xl">👤</span><span>Profile</span>
+                </a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="ml-64 min-h-screen">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800" id="pageTitle">Dashboard Overview</h2>
+                    <p class="text-gray-600" id="pageSubtitle">Welcome back! Here's what's happening with your farm.</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="bg-green-100 px-4 py-2 rounded-full">
+                        <span class="text-green-800 font-semibold">🌤️ 28°C - Perfect Growing Weather</span>
+                    </div>
+                    <button class="bg-green-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                        + Add New Product
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Overview Section -->
+        <div id="overview" class="section p-6">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card text-white p-6 rounded-2xl card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-green-100 text-sm">Total Revenue</p>
+                            <p class="text-3xl font-bold">₹2,45,680</p>
+                            <p class="text-green-100 text-sm">+12% from last month</p>
+                        </div>
+                        <div class="text-4xl opacity-80">💰</div>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-2xl shadow-lg card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Active Orders</p>
+                            <p class="text-3xl font-bold text-gray-800">47</p>
+                            <p class="text-green-600 text-sm">+8 new today</p>
+                        </div>
+                        <div class="text-4xl">📋</div>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-2xl shadow-lg card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Products Listed</p>
+                            <p class="text-3xl font-bold text-gray-800">25</p>
+                            <p class="text-blue-600 text-sm">6 categories</p>
+                        </div>
+                        <div class="text-4xl">📦</div>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-2xl shadow-lg card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Customer Rating</p>
+                            <p class="text-3xl font-bold text-gray-800">4.8</p>
+                            <p class="text-yellow-600 text-sm">⭐⭐⭐⭐⭐ 156 reviews</p>
+                        </div>
+                        <div class="text-4xl">⭐</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Sales Trend (Last 6 Months)</h3>
+                    <canvas id="salesChart" width="400" height="200"></canvas>
+                </div>
+                
+                <div class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Top Selling Products</h3>
+                    <canvas id="productsChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Recent Activity</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-4 p-4 bg-green-50 rounded-lg">
+                        <div class="text-2xl">✅</div>
+                        <div class="flex-1">
+                            <p class="font-semibold text-gray-800">New order received</p>
+                            <p class="text-sm text-gray-600">500kg Basmati Rice ordered by Mumbai Wholesale Market</p>
+                        </div>
+                        <span class="text-sm text-gray-500">2 hours ago</span>
+                    </div>
+                    <div class="flex items-center space-x-4 p-4 bg-blue-50 rounded-lg">
+                        <div class="text-2xl">📦</div>
+                        <div class="flex-1">
+                            <p class="font-semibold text-gray-800">Inventory updated</p>
+                            <p class="text-sm text-gray-600">Added 2000kg fresh wheat to inventory</p>
+                        </div>
+                        <span class="text-sm text-gray-500">5 hours ago</span>
+                    </div>
+                    <div class="flex items-center space-x-4 p-4 bg-yellow-50 rounded-lg">
+                        <div class="text-2xl">⭐</div>
+                        <div class="flex-1">
+                            <p class="font-semibold text-gray-800">New review received</p>
+                            <p class="text-sm text-gray-600">5-star rating for Premium Basmati Rice</p>
+                        </div>
+                        <span class="text-sm text-gray-500">1 day ago</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory Section -->
+        <div id="inventory" class="section p-6" style="display: none;">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800">Current Inventory</h3>
+                    <button class="bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                        + Add Stock
+                    </button>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left py-3 px-4 font-semibold text-gray-700">Product</th>
+                                <th class="text-left py-3 px-4 font-semibold text-gray-700">Current Stock</th>
+                                <th class="text-left py-3 px-4 font-semibold text-gray-700">Price/100kg</th>
+                                <th class="text-left py-3 px-4 font-semibold text-gray-700">Status</th>
+                                <th class="text-left py-3 px-4 font-semibold text-gray-700">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTable">
+                            <!-- Inventory items will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Section -->
+        <div id="orders" class="section p-6" style="display: none;">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800">Recent Orders</h3>
+                    <div class="flex space-x-2">
+                        <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium">All</button>
+                        <button class="px-4 py-2 bg-green-100 text-green-700 rounded-lg font-medium">Pending</button>
+                        <button class="px-4 py-2 bg-blue-100 text-blue-700 rounded-lg font-medium">Completed</button>
+                    </div>
+                </div>
+                
+                <div class="space-y-4" id="ordersList">
+                    <!-- Orders will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Section -->
+        <div id="analytics" class="section p-6" style="display: none;">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Revenue by Category</h3>
+                    <canvas id="categoryChart" width="400" height="300"></canvas>
+                </div>
+                
+                <div class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Monthly Performance</h3>
+                    <canvas id="performanceChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Section -->
+        <div id="profile" class="section p-6" style="display: none;">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-6">Farmer Profile</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                                <input type="text" value="Rajesh Kumar" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Farm Location</label>
+                                <input type="text" value="Punjab, India" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                                <input type="text" value="+91 98765 43210" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" value="rajesh.kumar@email.com" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Farm Size</label>
+                                <input type="text" value="25 Acres" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Primary Crops</label>
+                                <input type="text" value="Rice, Wheat, Corn" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Years of Experience</label>
+                                <input type="text" value="15 Years" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Certification</label>
+                                <input type="text" value="Organic Certified" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 flex space-x-4">
+                    <button class="bg-green-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                        Update Profile
+                    </button>
+                    <button class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg font-semibold hover:bg-gray-300 transition-colors">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data
+        const inventoryData = [
+            { name: "Premium Basmati Rice", stock: "1,500 kg", price: "₹180", status: "In Stock", emoji: "🍚" },
+            { name: "Organic Wheat", stock: "2,200 kg", price: "₹120", status: "In Stock", emoji: "🌾" },
+            { name: "Yellow Corn", stock: "800 kg", price: "₹95", status: "Low Stock", emoji: "🌽" },
+            { name: "Fresh Tomatoes", stock: "300 kg", price: "₹120", status: "Low Stock", emoji: "🍅" },
+            { name: "Red Onions", stock: "1,800 kg", price: "₹90", status: "In Stock", emoji: "🧅" }
+        ];
+
+        const ordersData = [
+            { id: "#ORD-001", customer: "Mumbai Wholesale Market", product: "Basmati Rice", quantity: "500 kg", amount: "₹90,000", status: "Pending", date: "Today" },
+            { id: "#ORD-002", customer: "Delhi Food Corp", product: "Organic Wheat", quantity: "1000 kg", amount: "₹1,20,000", status: "Completed", date: "Yesterday" },
+            { id: "#ORD-003", customer: "Bangalore Traders", product: "Yellow Corn", quantity: "300 kg", amount: "₹28,500", status: "Processing", date: "2 days ago" }
+        ];
+
+        // Navigation
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName).style.display = 'block';
+            
+            // Update active sidebar item
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.sidebar-item').classList.add('active');
+            
+            // Update page title
+            const titles = {
+                overview: { title: "Dashboard Overview", subtitle: "Welcome back! Here's what's happening with your farm." },
+                inventory: { title: "Inventory Management", subtitle: "Manage your crop stock and pricing." },
+                orders: { title: "Order Management", subtitle: "Track and manage customer orders." },
+                analytics: { title: "Sales Analytics", subtitle: "Analyze your farm's performance and trends." },
+                profile: { title: "Farmer Profile", subtitle: "Update your personal and farm information." }
+            };
+            
+            document.getElementById('pageTitle').textContent = titles[sectionName].title;
+            document.getElementById('pageSubtitle').textContent = titles[sectionName].subtitle;
+        }
+
+        // Populate inventory table
+        function populateInventory() {
+            const table = document.getElementById('inventoryTable');
+            table.innerHTML = inventoryData.map(item => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="py-4 px-4">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-2xl">${item.emoji}</span>
+                            <span class="font-medium text-gray-800">${item.name}</span>
+                        </div>
+                    </td>
+                    <td class="py-4 px-4 font-semibold">${item.stock}</td>
+                    <td class="py-4 px-4 font-semibold text-green-600">${item.price}</td>
+                    <td class="py-4 px-4">
+                        <span class="px-3 py-1 rounded-full text-sm font-medium ${item.status === 'In Stock' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">
+                            ${item.status}
+                        </span>
+                    </td>
+                    <td class="py-4 px-4">
+                        <button class="text-blue-600 hover:text-blue-800 font-medium mr-3">Edit</button>
+                        <button class="text-red-600 hover:text-red-800 font-medium">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Populate orders
+        function populateOrders() {
+            const ordersList = document.getElementById('ordersList');
+            ordersList.innerHTML = ordersData.map(order => `
+                <div class="border rounded-lg p-4 hover:bg-gray-50">
+                    <div class="flex items-center justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-4">
+                                <div>
+                                    <p class="font-semibold text-gray-800">${order.id}</p>
+                                    <p class="text-sm text-gray-600">${order.customer}</p>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-800">${order.product}</p>
+                                    <p class="text-sm text-gray-600">${order.quantity}</p>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-green-600">${order.amount}</p>
+                                    <p class="text-sm text-gray-600">${order.date}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="px-3 py-1 rounded-full text-sm font-medium ${
+                                order.status === 'Completed' ? 'bg-green-100 text-green-800' :
+                                order.status === 'Pending' ? 'bg-yellow-100 text-yellow-800' :
+                                'bg-blue-100 text-blue-800'
+                            }">
+                                ${order.status}
+                            </span>
+                            <button class="text-blue-600 hover:text-blue-800 font-medium">View Details</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Initialize charts
+        function initCharts() {
+            // Sales Chart
+            const salesCtx = document.getElementById('salesChart').getContext('2d');
+            new Chart(salesCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Revenue (₹)',
+                        data: [180000, 220000, 195000, 245000, 210000, 245680],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: value => '₹' + value.toLocaleString() } }
+                    }
+                }
+            });
+
+            // Products Chart
+            const productsCtx = document.getElementById('productsChart').getContext('2d');
+            new Chart(productsCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Basmati Rice', 'Wheat', 'Corn', 'Tomatoes', 'Others'],
+                    datasets: [{
+                        data: [35, 25, 15, 12, 13],
+                        backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+
+            // Category Chart (for analytics)
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            new Chart(categoryCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Grains', 'Vegetables', 'Fruits', 'Pulses'],
+                    datasets: [{
+                        label: 'Revenue (₹)',
+                        data: [150000, 60000, 25000, 10680],
+                        backgroundColor: '#10b981'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: value => '₹' + value.toLocaleString() } }
+                    }
+                }
+            });
+
+            // Performance Chart
+            const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+            new Chart(performanceCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [
+                        {
+                            label: 'Orders',
+                            data: [45, 52, 48, 61, 55, 67],
+                            borderColor: '#3b82f6',
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Revenue (₹000)',
+                            data: [180, 220, 195, 245, 210, 246],
+                            borderColor: '#10b981',
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { type: 'linear', display: true, position: 'left' },
+                        y1: { type: 'linear', display: true, position: 'right', grid: { drawOnChartArea: false } }
+                    }
+                }
+            });
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            populateInventory();
+            populateOrders();
+            setTimeout(initCharts, 100); // Small delay to ensure canvas elements are ready
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97e7ce15410377ba',t:'MTc1Nzc2ODE5MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

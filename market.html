@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshHarvest - Wholesale Marketplace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .tab-active {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .price-up {
+            color: #10b981;
+        }
+        
+        .price-down {
+            color: #ef4444;
+        }
+        
+        .market-card {
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .market-card:hover {
+            border-color: #10b981;
+            transform: translateY(-2px);
+        }
+        
+        .order-status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .order-status-confirmed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .order-status-shipped {
+            background: #e0e7ff;
+            color: #5b21b6;
+        }
+        
+        .order-status-delivered {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                
+                <div class="flex items-center space-x-3">
+                    <div class="text-3xl">🌾</div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">Agro Connect</h1>
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="./index.html" class="nav-link text-gray-700 font-medium">Home</a>
+                    <a href="./about.html" class="nav-link text-gray-700 font-medium">About</a>
+                    <a href="./products.html" class="nav-link text-gray-700 font-medium">Products</a>
+                    <a href="./market.html" class="nav-link text-gray-700 font-medium">Market</a>
+                    <a href="./contact.html" class="nav-link text-gray-700 font-medium">Contact</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Tab Navigation -->
+    <div class="bg-white border-b">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex space-x-1">
+                <button onclick="showTab('marketplace')" id="tab-marketplace" class="tab-active px-6 py-3 rounded-t-lg font-semibold transition-all">
+                    🏪 Marketplace
+                </button>
+                <button onclick="showTab('compare')" id="tab-compare" class="px-6 py-3 rounded-t-lg font-semibold text-gray-600 hover:text-gray-800 transition-all">
+                    📊 Price Compare
+                </button>
+                <button onclick="showTab('orders')" id="tab-orders" class="px-6 py-3 rounded-t-lg font-semibold text-gray-600 hover:text-gray-800 transition-all">
+                    📦 Order Tracking
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Marketplace Tab -->
+    <div id="marketplace" class="tab-content">
+        <!-- Search and Filters -->
+        <div class="bg-white shadow-sm border-b">
+            <div class="max-w-7xl mx-auto px-4 py-6">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
+                    <div class="flex-1 max-w-2xl">
+                        <div class="relative">
+                            <input type="text" placeholder="Search crops, farmers, or locations..." class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 text-xl">🔍</div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-4">
+                        <select class="px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500">
+                            <option>All Categories</option>
+                            <option>Grains</option>
+                            <option>Vegetables</option>
+                            <option>Fruits</option>
+                            <option>Pulses</option>
+                        </select>
+                        <select class="px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500">
+                            <option>All States</option>
+                            <option>Punjab</option>
+                            <option>Haryana</option>
+                            <option>Uttar Pradesh</option>
+                            <option>Maharashtra</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Marketplace Content -->
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <!-- Featured Farmers -->
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Featured Farmers</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                        <div class="flex items-center space-x-4 mb-4">
+                            <div class="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center text-white font-bold text-xl">RK</div>
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-800">Rajesh Kumar</h3>
+                                <p class="text-gray-600">Punjab, India</p>
+                                <div class="flex items-center space-x-1">
+                                    <span class="text-yellow-500">⭐⭐⭐⭐⭐</span>
+                                    <span class="text-sm text-gray-500">(4.9)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="space-y-3 mb-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Basmati Rice</span>
+                                <span class="font-semibold text-green-600">₹180/100kg</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Wheat</span>
+                                <span class="font-semibold text-green-600">₹120/100kg</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Available Stock</span>
+                                <span class="font-semibold text-gray-800">5,000 kg</span>
+                            </div>
+                        </div>
+                        <button onclick="contactFarmer('Rajesh Kumar')" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                            Contact Farmer
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                        <div class="flex items-center space-x-4 mb-4">
+                            <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl">MG</div>
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-800">Mohan Gupta</h3>
+                                <p class="text-gray-600">Haryana, India</p>
+                                <div class="flex items-center space-x-1">
+                                    <span class="text-yellow-500">⭐⭐⭐⭐⭐</span>
+                                    <span class="text-sm text-gray-500">(4.8)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="space-y-3 mb-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Tomatoes</span>
+                                <span class="font-semibold text-green-600">₹120/100kg</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Onions</span>
+                                <span class="font-semibold text-green-600">₹90/100kg</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Available Stock</span>
+                                <span class="font-semibold text-gray-800">3,200 kg</span>
+                            </div>
+                        </div>
+                        <button onclick="contactFarmer('Mohan Gupta')" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                            Contact Farmer
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                        <div class="flex items-center space-x-4 mb-4">
+                            <div class="w-16 h-16 bg-purple-600 rounded-full flex items-center justify-center text-white font-bold text-xl">AS</div>
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-800">Amit Singh</h3>
+                                <p class="text-gray-600">Uttar Pradesh, India</p>
+                                <div class="flex items-center space-x-1">
+                                    <span class="text-yellow-500">⭐⭐⭐⭐⭐</span>
+                                    <span class="text-sm text-gray-500">(4.7)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="space-y-3 mb-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Corn</span>
+                                <span class="font-semibold text-green-600">₹95/100kg</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Sugarcane</span>
+                                <span class="font-semibold text-green-600">₹280/100kg</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Available Stock</span>
+                                <span class="font-semibold text-gray-800">8,500 kg</span>
+                            </div>
+                        </div>
+                        <button onclick="contactFarmer('Amit Singh')" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                            Contact Farmer
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Available Crops -->
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Available Crops</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                        <div class="p-6">
+                            <div class="text-5xl text-center mb-4">🍚</div>
+                            <h3 class="text-lg font-bold text-gray-800 mb-2">Premium Basmati Rice</h3>
+                            <p class="text-sm text-gray-600 mb-3">Available: 15,000 kg</p>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-2xl font-bold text-green-600">₹180</span>
+                                <span class="text-gray-500 text-sm">/100kg</span>
+                            </div>
+                            <button onclick="placeOrder('Premium Basmati Rice', 180)" class="w-full bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                                Place Order
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                        <div class="p-6">
+                            <div class="text-5xl text-center mb-4">🍅</div>
+                            <h3 class="text-lg font-bold text-gray-800 mb-2">Fresh Tomatoes</h3>
+                            <p class="text-sm text-gray-600 mb-3">Available: 8,500 kg</p>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-2xl font-bold text-green-600">₹120</span>
+                                <span class="text-gray-500 text-sm">/100kg</span>
+                            </div>
+                            <button onclick="placeOrder('Fresh Tomatoes', 120)" class="w-full bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                                Place Order
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                        <div class="p-6">
+                            <div class="text-5xl text-center mb-4">🌾</div>
+                            <h3 class="text-lg font-bold text-gray-800 mb-2">Organic Wheat</h3>
+                            <p class="text-sm text-gray-600 mb-3">Available: 12,000 kg</p>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-2xl font-bold text-green-600">₹120</span>
+                                <span class="text-gray-500 text-sm">/100kg</span>
+                            </div>
+                            <button onclick="placeOrder('Organic Wheat', 120)" class="w-full bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                                Place Order
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                        <div class="p-6">
+                            <div class="text-5xl text-center mb-4">🌽</div>
+                            <h3 class="text-lg font-bold text-gray-800 mb-2">Yellow Corn</h3>
+                            <p class="text-sm text-gray-600 mb-3">Available: 6,800 kg</p>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-2xl font-bold text-green-600">₹95</span>
+                                <span class="text-gray-500 text-sm">/100kg</span>
+                            </div>
+                            <button onclick="placeOrder('Yellow Corn', 95)" class="w-full bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                                Place Order
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Price Compare Tab -->
+    <div id="compare" class="tab-content" style="display: none;">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Market Price Comparison</h2>
+                <p class="text-gray-600 text-lg">Compare prices across different markets to maximize your profits</p>
+            </div>
+
+            <!-- Price Comparison Tool -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-6">Select Crop to Compare</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <select id="cropSelect" class="px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500" onchange="updatePriceComparison()">
+                        <option value="basmati">Basmati Rice</option>
+                        <option value="wheat">Wheat</option>
+                        <option value="tomatoes">Tomatoes</option>
+                        <option value="corn">Corn</option>
+                        <option value="onions">Onions</option>
+                    </select>
+                    <select class="px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500">
+                        <option>Last 7 Days</option>
+                        <option>Last 30 Days</option>
+                        <option>Last 3 Months</option>
+                    </select>
+                    <button onclick="updatePriceComparison()" class="bg-green-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-green-700 transition-colors">
+                        Update Comparison
+                    </button>
+                </div>
+            </div>
+
+            <!-- Market Comparison Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div class="market-card bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-gray-800">Delhi Mandi</h3>
+                        <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold">Highest</span>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Current Price</span>
+                            <span class="text-2xl font-bold text-green-600" id="delhi-price">₹185</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Change (24h)</span>
+                            <span class="price-up font-semibold">+₹5 (2.8%)</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Volume</span>
+                            <span class="text-gray-800 font-semibold">2,500 tons</span>
+                        </div>
+                    </div>
+                    <button onclick="selectMarket('Delhi Mandi')" class="w-full mt-4 bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                        Select Market
+                    </button>
+                </div>
+
+                <div class="market-card bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-gray-800">Mumbai APMC</h3>
+                        <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-semibold">Good</span>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Current Price</span>
+                            <span class="text-2xl font-bold text-green-600" id="mumbai-price">₹180</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Change (24h)</span>
+                            <span class="price-up font-semibold">+₹2 (1.1%)</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Volume</span>
+                            <span class="text-gray-800 font-semibold">3,200 tons</span>
+                        </div>
+                    </div>
+                    <button onclick="selectMarket('Mumbai APMC')" class="w-full mt-4 bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                        Select Market
+                    </button>
+                </div>
+
+                <div class="market-card bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-gray-800">Kolkata Market</h3>
+                        <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-semibold">Average</span>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Current Price</span>
+                            <span class="text-2xl font-bold text-green-600" id="kolkata-price">₹175</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Change (24h)</span>
+                            <span class="price-down font-semibold">-₹3 (1.7%)</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Volume</span>
+                            <span class="text-gray-800 font-semibold">1,800 tons</span>
+                        </div>
+                    </div>
+                    <button onclick="selectMarket('Kolkata Market')" class="w-full mt-4 bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                        Select Market
+                    </button>
+                </div>
+            </div>
+
+            <!-- Price Trend Chart -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-6">Price Trend Analysis</h3>
+                <canvas id="priceChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Tracking Tab -->
+    <div id="orders" class="tab-content" style="display: none;">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Order Tracking</h2>
+                <p class="text-gray-600 text-lg">Track your orders from placement to delivery</p>
+            </div>
+
+            <!-- Order Summary Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+                    <div class="text-3xl mb-2">📋</div>
+                    <div class="text-2xl font-bold text-gray-800">12</div>
+                    <div class="text-gray-600">Total Orders</div>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+                    <div class="text-3xl mb-2">⏳</div>
+                    <div class="text-2xl font-bold text-yellow-600">3</div>
+                    <div class="text-gray-600">Pending</div>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+                    <div class="text-3xl mb-2">🚚</div>
+                    <div class="text-2xl font-bold text-blue-600">5</div>
+                    <div class="text-gray-600">In Transit</div>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+                    <div class="text-3xl mb-2">✅</div>
+                    <div class="text-2xl font-bold text-green-600">4</div>
+                    <div class="text-gray-600">Delivered</div>
+                </div>
+            </div>
+
+            <!-- Active Orders -->
+            <div class="space-y-6">
+                <!-- Order 1 -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Order #WH-2024-001</h3>
+                            <p class="text-gray-600">Placed on March 15, 2024</p>
+                        </div>
+                        <span class="order-status-shipped px-4 py-2 rounded-full font-semibold">In Transit</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Product Details</h4>
+                            <p class="text-gray-600">Premium Basmati Rice</p>
+                            <p class="text-gray-600">Quantity: 1,000 kg</p>
+                            <p class="text-gray-600">Price: ₹1,80,000</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Farmer Details</h4>
+                            <p class="text-gray-600">Rajesh Kumar</p>
+                            <p class="text-gray-600">Punjab, India</p>
+                            <p class="text-gray-600">+91 98765 43210</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Delivery Info</h4>
+                            <p class="text-gray-600">Expected: March 18, 2024</p>
+                            <p class="text-gray-600">Warehouse: Delhi</p>
+                            <p class="text-gray-600">Vehicle: HR-05-AB-1234</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="mb-4">
+                        <div class="flex justify-between text-sm text-gray-600 mb-2">
+                            <span>Order Confirmed</span>
+                            <span>Picked Up</span>
+                            <span>In Transit</span>
+                            <span>Delivered</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="progress-bar h-2 rounded-full" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-4">
+                        <button onclick="trackOrder('WH-2024-001')" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors">
+                            Track Live
+                        </button>
+                        <button onclick="contactDriver('WH-2024-001')" class="bg-gray-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-gray-700 transition-colors">
+                            Contact Driver
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Order 2 -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Order #WH-2024-002</h3>
+                            <p class="text-gray-600">Placed on March 14, 2024</p>
+                        </div>
+                        <span class="order-status-pending px-4 py-2 rounded-full font-semibold">Pending Confirmation</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Product Details</h4>
+                            <p class="text-gray-600">Fresh Tomatoes</p>
+                            <p class="text-gray-600">Quantity: 500 kg</p>
+                            <p class="text-gray-600">Price: ₹60,000</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Farmer Details</h4>
+                            <p class="text-gray-600">Mohan Gupta</p>
+                            <p class="text-gray-600">Haryana, India</p>
+                            <p class="text-gray-600">+91 87654 32109</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Delivery Info</h4>
+                            <p class="text-gray-600">Expected: March 17, 2024</p>
+                            <p class="text-gray-600">Warehouse: Mumbai</p>
+                            <p class="text-gray-600">Status: Awaiting Confirmation</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="mb-4">
+                        <div class="flex justify-between text-sm text-gray-600 mb-2">
+                            <span>Order Placed</span>
+                            <span>Confirmed</span>
+                            <span>In Transit</span>
+                            <span>Delivered</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="progress-bar h-2 rounded-full" style="width: 25%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-4">
+                        <button onclick="cancelOrder('WH-2024-002')" class="bg-red-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-red-700 transition-colors">
+                            Cancel Order
+                        </button>
+                        <button onclick="contactFarmerOrder('WH-2024-002')" class="bg-green-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                            Contact Farmer
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Order 3 -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Order #WH-2024-003</h3>
+                            <p class="text-gray-600">Delivered on March 12, 2024</p>
+                        </div>
+                        <span class="order-status-delivered px-4 py-2 rounded-full font-semibold">Delivered</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Product Details</h4>
+                            <p class="text-gray-600">Organic Wheat</p>
+                            <p class="text-gray-600">Quantity: 2,000 kg</p>
+                            <p class="text-gray-600">Price: ₹2,40,000</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Farmer Details</h4>
+                            <p class="text-gray-600">Amit Singh</p>
+                            <p class="text-gray-600">Uttar Pradesh, India</p>
+                            <p class="text-gray-600">+91 76543 21098</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-2">Delivery Info</h4>
+                            <p class="text-gray-600">Delivered: March 12, 2024</p>
+                            <p class="text-gray-600">Warehouse: Kolkata</p>
+                            <p class="text-gray-600">Rating: ⭐⭐⭐⭐⭐</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="mb-4">
+                        <div class="flex justify-between text-sm text-gray-600 mb-2">
+                            <span>Order Confirmed</span>
+                            <span>Picked Up</span>
+                            <span>In Transit</span>
+                            <span>Delivered</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="progress-bar h-2 rounded-full" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-4">
+                        <button onclick="reorder('WH-2024-003')" class="bg-green-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                            Reorder
+                        </button>
+                        <button onclick="rateOrder('WH-2024-003')" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors">
+                            Rate & Review
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Farmer Modal -->
+    <div id="contactModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-bold text-gray-800">Contact Farmer</h3>
+                    <button onclick="closeModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Farmer Name</label>
+                        <input type="text" id="farmerName" class="w-full px-4 py-2 border border-gray-300 rounded-lg" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Product Interest</label>
+                        <select class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                            <option>Basmati Rice</option>
+                            <option>Wheat</option>
+                            <option>Tomatoes</option>
+                            <option>Corn</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Quantity Required (kg)</label>
+                        <input type="number" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="Enter quantity">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Message</label>
+                        <textarea rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="Enter your message..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="flex space-x-4 mt-6">
+                    <button onclick="sendMessage()" class="flex-1 bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                        Send Message
+                    </button>
+                    <button onclick="closeModal()" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg font-semibold hover:bg-gray-400 transition-colors">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample price data for different crops and markets
+        const priceData = {
+            basmati: {
+                delhi: 185,
+                mumbai: 180,
+                kolkata: 175,
+                trend: [170, 172, 175, 178, 180, 182, 185]
+            },
+            wheat: {
+                delhi: 125,
+                mumbai: 120,
+                kolkata: 118,
+                trend: [115, 117, 119, 121, 123, 124, 125]
+            },
+            tomatoes: {
+                delhi: 125,
+                mumbai: 120,
+                kolkata: 115,
+                trend: [110, 115, 118, 120, 122, 123, 125]
+            },
+            corn: {
+                delhi: 98,
+                mumbai: 95,
+                kolkata: 92,
+                trend: [88, 90, 92, 94, 95, 96, 98]
+            },
+            onions: {
+                delhi: 95,
+                mumbai: 90,
+                kolkata: 88,
+                trend: [85, 87, 88, 89, 90, 92, 95]
+            }
+        };
+
+        let priceChart;
+
+        // Tab switching functionality
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).style.display = 'block';
+            
+            // Update tab buttons
+            document.querySelectorAll('[id^="tab-"]').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-gray-600');
+            });
+            
+            document.getElementById(`tab-${tabName}`).classList.add('tab-active');
+            document.getElementById(`tab-${tabName}`).classList.remove('text-gray-600');
+            
+            // Initialize chart if switching to compare tab
+            if (tabName === 'compare') {
+                setTimeout(initPriceChart, 100);
+            }
+        }
+
+        // Contact farmer functionality
+        function contactFarmer(farmerName) {
+            document.getElementById('farmerName').value = farmerName;
+            document.getElementById('contactModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('contactModal').classList.add('hidden');
+        }
+
+        function sendMessage() {
+            alert('Message sent successfully! The farmer will contact you within 24 hours.');
+            closeModal();
+        }
+
+        // Order placement
+        function placeOrder(product, price) {
+            const quantity = prompt(`Enter quantity for ${product} (in kg):`);
+            if (quantity && quantity > 0) {
+                const total = (price * quantity / 100).toLocaleString();
+                alert(`Order placed successfully!\n\nProduct: ${product}\nQuantity: ${quantity} kg\nTotal Amount: ₹${total}\n\nOrder ID: WH-2024-${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`);
+            }
+        }
+
+        // Price comparison functions
+        function updatePriceComparison() {
+            const selectedCrop = document.getElementById('cropSelect').value;
+            const data = priceData[selectedCrop];
+            
+            document.getElementById('delhi-price').textContent = `₹${data.delhi}`;
+            document.getElementById('mumbai-price').textContent = `₹${data.mumbai}`;
+            document.getElementById('kolkata-price').textContent = `₹${data.kolkata}`;
+            
+            if (priceChart) {
+                updateChart(data.trend);
+            }
+        }
+
+        function selectMarket(marketName) {
+            alert(`Selected ${marketName} for selling your crops!\n\nYou will be redirected to the order placement page where you can list your products for this market.`);
+        }
+
+        // Initialize price chart
+        function initPriceChart() {
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            const selectedCrop = document.getElementById('cropSelect').value;
+            const data = priceData[selectedCrop];
+            
+            if (priceChart) {
+                priceChart.destroy();
+            }
+            
+            priceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'],
+                    datasets: [
+                        {
+                            label: 'Delhi Mandi',
+                            data: data.trend.map(price => price + 10),
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Mumbai APMC',
+                            data: data.trend.map(price => price + 5),
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Kolkata Market',
+                            data: data.trend,
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            ticks: {
+                                callback: function(value) {
+                                    return '₹' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChart(trendData) {
+            priceChart.data.datasets[0].data = trendData.map(price => price + 10);
+            priceChart.data.datasets[1].data = trendData.map(price => price + 5);
+            priceChart.data.datasets[2].data = trendData;
+            priceChart.update();
+        }
+
+        // Order tracking functions
+        function trackOrder(orderId) {
+            alert(`Live tracking for ${orderId}:\n\n📍 Current Location: Highway NH-1, 45km from Delhi\n🚚 Driver: Ramesh Kumar (+91 98765 12345)\n⏰ ETA: 2 hours 30 minutes\n\nLast Update: 10 minutes ago`);
+        }
+
+        function contactDriver(orderId) {
+            alert(`Contacting driver for ${orderId}...\n\nDriver: Ramesh Kumar\nPhone: +91 98765 12345\nVehicle: HR-05-AB-1234\n\nCall connected! You can now speak with the driver.`);
+        }
+
+        function cancelOrder(orderId) {
+            if (confirm(`Are you sure you want to cancel ${orderId}?`)) {
+                alert(`Order ${orderId} has been cancelled successfully.\n\nRefund will be processed within 3-5 business days.`);
+            }
+        }
+
+        function contactFarmerOrder(orderId) {
+            alert(`Contacting farmer for ${orderId}...\n\nFarmer: Mohan Gupta\nPhone: +91 87654 32109\nLocation: Haryana, India\n\nMessage sent! Farmer will respond within 2 hours.`);
+        }
+
+        function reorder(orderId) {
+            alert(`Reordering from ${orderId}...\n\nProduct: Organic Wheat\nQuantity: 2,000 kg\nPrice: ₹2,40,000\n\nNew Order ID: WH-2024-${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`);
+        }
+
+        function rateOrder(orderId) {
+            const rating = prompt('Rate this order (1-5 stars):');
+            if (rating && rating >= 1 && rating <= 5) {
+                alert(`Thank you for rating ${orderId}!\n\nYour rating: ${rating} stars\n\nYour feedback helps us improve our service.`);
+            }
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show marketplace tab by default
+            showTab('marketplace');
+        });
+    </script>
+    <script>
+  function toggleMenu() {
+    const menu = document.getElementById('mobileMenu');
+    menu.style.display = (menu.style.display === "none" || menu.style.display === "") ? "block" : "none";
+  }
+</script>
+
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97e7dd6fb0a28595',t:'MTc1Nzc2ODgxOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>
+  function adjustLayout() {
+    const screenWidth = window.innerWidth;
+    const sidebar = document.getElementById("sidebar");
+
+    if (screenWidth <= 768) {
+      // Mobile view adjustments
+      sidebar.style.width = "0"; // collapsed by default
+      sidebar.style.position = "fixed";
+      sidebar.style.top = "0";
+      sidebar.style.left = "0";
+      sidebar.style.height = "100%";
+      sidebar.style.transition = "0.3s";
+      sidebar.style.zIndex = "1";
+    } else {
+      // Desktop view adjustments
+      sidebar.style.width = "250px"; // always visible
+      sidebar.style.position = "relative";
+      sidebar.style.height = "auto";
+      sidebar.style.transition = "none";
+      sidebar.style.zIndex = "0";
+    }
+  }
+
+  // Run on page load and resize
+  window.addEventListener("load", adjustLayout);
+  window.addEventListener("resize", adjustLayout);
+</script>
+
+</html>
+

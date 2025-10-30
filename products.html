@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRO CONNECT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .product-card {
+            transition: all 0.3s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .filter-btn.active {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 to-emerald-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="text-4xl">🌾</div>
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-800">Agro Connect</h1>
+                        <p class="text-green-600 font-medium">Direct from Local Farmers</p>
+                    </div>
+                    <div>
+                        <div class="hidden md:flex items-center space-x-8">
+                    <a href="./index.html" class="nav-link text-gray-700 font-medium">Home</a>
+                    <a href="./about.html" class="nav-link text-gray-700 font-medium">About</a>
+                    <a href="./products.html" class="nav-link text-gray-700 font-medium">Products</a>
+                    <a href="./market.html" class="nav-link text-gray-700 font-medium">Market</a>
+                    <a href="./contact.html" class="nav-link text-gray-700 font-medium">Contact</a>
+                </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Filter Section -->
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Filter by Category</h2>
+            <div class="flex flex-wrap gap-3">
+                <button class="filter-btn active px-6 py-3 rounded-full border-2 border-green-500 text-green-600 font-medium transition-all" data-category="all">
+                    All Products
+                </button>
+                <button class="filter-btn px-6 py-3 rounded-full border-2 border-green-500 text-green-600 font-medium transition-all" data-category="grains">
+                    🌾 Grains & Cereals
+                </button>
+                <button class="filter-btn px-6 py-3 rounded-full border-2 border-green-500 text-green-600 font-medium transition-all" data-category="vegetables">
+                    🥕 Vegetables
+                </button>
+                <button class="filter-btn px-6 py-3 rounded-full border-2 border-green-500 text-green-600 font-medium transition-all" data-category="fruits">
+                    🍎 Fruits
+                </button>
+                <button class="filter-btn px-6 py-3 rounded-full border-2 border-green-500 text-green-600 font-medium transition-all" data-category="pulses">
+                    🫘 Pulses & Legumes
+                </button>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+            <div class="relative">
+                <input type="text" id="searchInput" placeholder="Search for products..." class="w-full px-6 py-4 text-lg border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none pl-12">
+                <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 text-xl">🔍</div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            <!-- Products will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Cart Summary (Fixed Bottom) -->
+    <div id="cartSummary" class="fixed bottom-0 left-0 right-0 bg-white shadow-2xl border-t-4 border-green-500 p-4 transform translate-y-full transition-transform duration-300" style="display: none;">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="text-2xl">🛒</div>
+                <div>
+                    <p class="font-semibold text-gray-800">Cart Total: ₹<span id="cartTotal">0</span></p>
+                    <p class="text-sm text-gray-600"><span id="cartItems">0</span> items selected</p>
+                </div>
+            </div>
+            <div class="flex space-x-3">
+                <button onclick="clearCart()" class="px-6 py-3 bg-gray-500 text-white rounded-xl font-semibold hover:bg-gray-600 transition-colors">
+                    Clear Cart
+                </button>
+                <button onclick="checkout()" class="px-8 py-3 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition-colors">
+                    Proceed to Order
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            // Grains & Cereals
+            { id: 1, name: "Premium Basmati Rice", category: "grains", price: 180, unit: "100kg", emoji: "🍚", farmer: "Rajesh Kumar", location: "Punjab", quality: "Grade A", description: "Long grain aromatic rice, aged for 2 years" },
+            { id: 2, name: "Organic Wheat", category: "grains", price: 120, unit: "100kg", emoji: "🌾", farmer: "Suresh Patel", location: "Haryana", quality: "Organic", description: "Chemical-free wheat, high protein content" },
+            { id: 3, name: "Yellow Corn", category: "grains", price: 95, unit: "100kg", emoji: "🌽", farmer: "Ramesh Singh", location: "Karnataka", quality: "Grade A", description: "Sweet corn variety, perfect for animal feed" },
+            { id: 4, name: "Pearl Millet (Bajra)", category: "grains", price: 110, unit: "100kg", emoji: "🌾", farmer: "Gopal Sharma", location: "Rajasthan", quality: "Premium", description: "Drought-resistant millet, rich in nutrients" },
+            { id: 5, name: "Finger Millet (Ragi)", category: "grains", price: 140, unit: "100kg", emoji: "🌾", farmer: "Lakshmi Devi", location: "Tamil Nadu", quality: "Organic", description: "Calcium-rich superfood grain" },
+            { id: 6, name: "Sorghum (Jowar)", category: "grains", price: 105, unit: "100kg", emoji: "🌾", farmer: "Prakash Rao", location: "Maharashtra", quality: "Grade A", description: "Gluten-free grain, high in fiber" },
+            
+            // Vegetables
+            { id: 7, name: "Fresh Potatoes", category: "vegetables", price: 85, unit: "100kg", emoji: "🥔", farmer: "Mohan Lal", location: "Uttar Pradesh", quality: "Grade A", description: "Medium-sized potatoes, perfect for cooking" },
+            { id: 8, name: "Red Onions", category: "vegetables", price: 90, unit: "100kg", emoji: "🧅", farmer: "Vijay Kumar", location: "Maharashtra", quality: "Premium", description: "Pungent red onions, long storage life" },
+            { id: 9, name: "Fresh Tomatoes", category: "vegetables", price: 120, unit: "100kg", emoji: "🍅", farmer: "Ravi Reddy", location: "Andhra Pradesh", quality: "Grade A", description: "Juicy red tomatoes, vine-ripened" },
+            { id: 10, name: "Green Cabbage", category: "vegetables", price: 75, unit: "100kg", emoji: "🥬", farmer: "Harpal Singh", location: "Punjab", quality: "Fresh", description: "Crisp cabbage heads, rich in vitamins" },
+            { id: 11, name: "Cauliflower", category: "vegetables", price: 95, unit: "100kg", emoji: "🥦", farmer: "Deepak Joshi", location: "Himachal Pradesh", quality: "Premium", description: "White florets, pesticide-free" },
+            { id: 12, name: "Fresh Carrots", category: "vegetables", price: 110, unit: "100kg", emoji: "🥕", farmer: "Sunita Sharma", location: "Haryana", quality: "Grade A", description: "Orange carrots, high in beta-carotene" },
+            { id: 13, name: "Green Peas", category: "vegetables", price: 160, unit: "100kg", emoji: "🟢", farmer: "Ashok Gupta", location: "Uttar Pradesh", quality: "Fresh", description: "Sweet green peas, freshly harvested" },
+            
+            // Fruits
+            { id: 14, name: "Royal Alphonso Mangoes", category: "fruits", price: 450, unit: "100kg", emoji: "🥭", farmer: "Ganesh Patil", location: "Maharashtra", quality: "Premium", description: "King of mangoes, sweet and aromatic" },
+            { id: 15, name: "Fresh Bananas", category: "fruits", price: 80, unit: "100kg", emoji: "🍌", farmer: "Murugan", location: "Tamil Nadu", quality: "Grade A", description: "Ripe yellow bananas, naturally sweet" },
+            { id: 16, name: "Kashmiri Apples", category: "fruits", price: 280, unit: "100kg", emoji: "🍎", farmer: "Abdul Rahman", location: "Kashmir", quality: "Premium", description: "Crisp red apples from Kashmir valleys" },
+            { id: 17, name: "Sweet Oranges", category: "fruits", price: 150, unit: "100kg", emoji: "🍊", farmer: "Ramesh Naik", location: "Nagpur", quality: "Grade A", description: "Juicy Nagpur oranges, vitamin C rich" },
+            { id: 18, name: "Fresh Grapes", category: "fruits", price: 220, unit: "100kg", emoji: "🍇", farmer: "Vinod Desai", location: "Maharashtra", quality: "Premium", description: "Seedless green grapes, export quality" },
+            { id: 19, name: "Pomegranates", category: "fruits", price: 320, unit: "100kg", emoji: "🍎", farmer: "Kiran Jadhav", location: "Maharashtra", quality: "Premium", description: "Ruby red arils, antioxidant-rich" },
+            
+            // Pulses & Legumes
+            { id: 20, name: "Toor Dal (Pigeon Peas)", category: "pulses", price: 180, unit: "100kg", emoji: "🫘", farmer: "Balram Yadav", location: "Madhya Pradesh", quality: "Grade A", description: "Yellow split peas, protein-rich" },
+            { id: 21, name: "Moong Dal (Green Gram)", category: "pulses", price: 200, unit: "100kg", emoji: "🫘", farmer: "Shyam Lal", location: "Rajasthan", quality: "Premium", description: "Split green gram, easy to digest" },
+            { id: 22, name: "Chana Dal (Bengal Gram)", category: "pulses", price: 160, unit: "100kg", emoji: "🫘", farmer: "Kishore Patel", location: "Gujarat", quality: "Grade A", description: "Split chickpeas, high in protein" },
+            { id: 23, name: "Masoor Dal (Red Lentils)", category: "pulses", price: 140, unit: "100kg", emoji: "🫘", farmer: "Dinesh Kumar", location: "Uttar Pradesh", quality: "Premium", description: "Red lentils, quick cooking variety" },
+            { id: 24, name: "Urad Dal (Black Gram)", category: "pulses", price: 220, unit: "100kg", emoji: "🫘", farmer: "Jagdish Singh", location: "Punjab", quality: "Grade A", description: "Black gram dal, perfect for idli/dosa" },
+            { id: 25, name: "Rajma (Kidney Beans)", category: "pulses", price: 190, unit: "100kg", emoji: "🫘", farmer: "Hem Raj", location: "Himachal Pradesh", quality: "Premium", description: "Red kidney beans, mountain grown" }
+        ];
+
+        let cart = {};
+        let filteredProducts = [...products];
+
+        function renderProducts(productsToRender = filteredProducts) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = productsToRender.map(product => `
+                <div class="product-card bg-white rounded-2xl shadow-lg overflow-hidden" data-category="${product.category}">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="text-4xl">${product.emoji}</div>
+                            <div class="bg-green-100 px-3 py-1 rounded-full">
+                                <span class="text-green-800 text-sm font-semibold">${product.quality}</span>
+                            </div>
+                        </div>
+                        
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">${product.name}</h3>
+                        <p class="text-gray-600 text-sm mb-3">${product.description}</p>
+                        
+                        <div class="space-y-2 mb-4">
+                            <div class="flex items-center text-sm text-gray-600">
+                                <span class="text-lg mr-2">👨‍🌾</span>
+                                <span>Farmer: ${product.farmer}</span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-600">
+                                <span class="text-lg mr-2">📍</span>
+                                <span>Location: ${product.location}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="border-t pt-4">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <span class="text-2xl font-bold text-green-600">₹${product.price}</span>
+                                    <span class="text-gray-500 text-sm">/ ${product.unit}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center space-x-3">
+                                <div class="flex items-center border-2 border-gray-200 rounded-lg">
+                                    <button onclick="updateQuantity(${product.id}, -1)" class="px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-l-lg">-</button>
+                                    <span id="qty-${product.id}" class="px-4 py-2 font-semibold min-w-[3rem] text-center">${cart[product.id] || 0}</span>
+                                    <button onclick="updateQuantity(${product.id}, 1)" class="px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-r-lg">+</button>
+                                </div>
+                                <button onclick="addToCart(${product.id})" class="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateQuantity(productId, change) {
+            const currentQty = cart[productId] || 0;
+            const newQty = Math.max(0, currentQty + change);
+            
+            if (newQty === 0) {
+                delete cart[productId];
+            } else {
+                cart[productId] = newQty;
+            }
+            
+            document.getElementById(`qty-${productId}`).textContent = newQty;
+            updateCartSummary();
+        }
+
+        function addToCart(productId) {
+            const qty = cart[productId] || 0;
+            if (qty > 0) {
+                updateCartSummary();
+                showNotification(`Added ${qty} units to cart!`);
+            } else {
+                cart[productId] = 1;
+                document.getElementById(`qty-${productId}`).textContent = 1;
+                updateCartSummary();
+                showNotification('Added 1 unit to cart!');
+            }
+        }
+
+        function updateCartSummary() {
+            const cartItems = Object.keys(cart).length;
+            const cartTotal = Object.entries(cart).reduce((total, [productId, qty]) => {
+                const product = products.find(p => p.id == productId);
+                return total + (product.price * qty);
+            }, 0);
+
+            document.getElementById('cartItems').textContent = cartItems;
+            document.getElementById('cartTotal').textContent = cartTotal.toLocaleString();
+
+            const cartSummary = document.getElementById('cartSummary');
+            if (cartItems > 0) {
+                cartSummary.style.display = 'block';
+                setTimeout(() => cartSummary.style.transform = 'translateY(0)', 100);
+            } else {
+                cartSummary.style.transform = 'translateY(100%)';
+                setTimeout(() => cartSummary.style.display = 'none', 300);
+            }
+        }
+
+        function clearCart() {
+            cart = {};
+            document.querySelectorAll('[id^="qty-"]').forEach(el => el.textContent = '0');
+            updateCartSummary();
+            showNotification('Cart cleared!');
+        }
+
+        function checkout() {
+            if (Object.keys(cart).length === 0) {
+                showNotification('Your cart is empty!');
+                return;
+            }
+            
+            const orderSummary = Object.entries(cart).map(([productId, qty]) => {
+                const product = products.find(p => p.id == productId);
+                return `${product.name}: ${qty} units - ₹${(product.price * qty).toLocaleString()}`;
+            }).join('\n');
+            
+            alert(`Order Summary:\n\n${orderSummary}\n\nTotal: ₹${document.getElementById('cartTotal').textContent}\n\nThank you for your order! Our team will contact you soon.`);
+            clearCart();
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-24 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.style.transform = 'translateX(0)', 100);
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => document.body.removeChild(notification), 300);
+            }, 2000);
+        }
+
+        // Filter functionality
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                const category = btn.dataset.category;
+                filteredProducts = category === 'all' ? [...products] : products.filter(p => p.category === category);
+                renderProducts(filteredProducts);
+            });
+        });
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const searchResults = filteredProducts.filter(product => 
+                product.name.toLowerCase().includes(searchTerm) ||
+                product.farmer.toLowerCase().includes(searchTerm) ||
+                product.location.toLowerCase().includes(searchTerm)
+            );
+            renderProducts(searchResults);
+        });
+
+        // Initialize
+        renderProducts();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97e7c625d3ec85a5',t:'MTc1Nzc2Nzg2NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
